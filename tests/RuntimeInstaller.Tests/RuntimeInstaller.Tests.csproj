@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\RuntimeInstaller.cs" Link="RuntimeInstaller.cs" />
+    <Compile Include="..\..\src\EmbeddedAssets.cs" Link="EmbeddedAssets.cs" />
+    <EmbeddedResource Include="..\..\runtime\package.json" LogicalName="runtime.package.json" />
+    <EmbeddedResource Include="..\..\runtime\package-lock.json" LogicalName="runtime.package-lock.json" />
+    <EmbeddedResource Include="..\..\tools\dsh.cmd" LogicalName="dsh.cmd" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,77 @@
+name: Release Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, for example v1.0.0 or v1.0.0-beta.1'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Validate version
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:RELEASE_VERSION -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$') {
+            throw 'Version must look like v1.0.0 or v1.0.0-beta.1.'
+          }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build Windows portable application
+        shell: pwsh
+        run: .\scripts\build-portable.ps1
+
+      - name: Create ZIP archive
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          $archive = "DeepSeekHarness-GUI-$env:RELEASE_VERSION-win-x64.zip"
+          Compress-Archive -Path 'publish\deepseek-harness-gui' -DestinationPath $archive
+
+      - name: Create tag and release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          $tag = $env:RELEASE_VERSION
+          $remoteTag = @(git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}")
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to check the remote tag.' }
+
+          if ($remoteTag.Count -gt 0) {
+            $peeledTag = @($remoteTag | Where-Object { $_ -match '\^\{\}$' })
+            $tagRef = if ($peeledTag.Count -gt 0) { $peeledTag[0] } else { $remoteTag[0] }
+            $remoteCommit = ($tagRef -split '\s+')[0]
+            if ($remoteCommit -ne $env:GITHUB_SHA) {
+              throw "Tag $tag already exists and does not point to this commit."
+            }
+          } else {
+            git tag $tag $env:GITHUB_SHA
+            if ($LASTEXITCODE -ne 0) { throw "Failed to create tag $tag." }
+            git push origin "refs/tags/$tag"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to push tag $tag." }
+          }
+
+          $archive = "DeepSeekHarness-GUI-$tag-win-x64.zip"
+          $arguments = @('release', 'create', $tag, $archive, '--verify-tag', '--title', $tag, '--generate-notes')
+          if ($tag.Contains('-')) { $arguments += '--prerelease' }
+          & gh @arguments
+          if ($LASTEXITCODE -ne 0) { throw "Failed to create release $tag." }

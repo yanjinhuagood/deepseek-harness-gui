@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>DeepSeekHarness.Gui</RootNamespace>
+    <AssemblyName>deepseek-harness-gui</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PublishAot>true</PublishAot>
+    <DebugType>none</DebugType>
+    <ApplicationIcon>assets\logo.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="runtime\**\*.cs;publish\**\*.cs;tests\**\*.cs" />
+    <PackageReference Include="Wivaryn" Version="0.1.0-preview1" />
+    <EmbeddedResource Include="runtime\package.json" LogicalName="runtime.package.json" />
+    <EmbeddedResource Include="runtime\package-lock.json" LogicalName="runtime.package-lock.json" />
+    <EmbeddedResource Include="assets\logo.png" LogicalName="logo.png" />
+    <EmbeddedResource Include="assets\logo.ico" LogicalName="logo.ico" />
+    <EmbeddedResource Include="tools\dsh.cmd" LogicalName="dsh.cmd" />
+    <EmbeddedResource Include="src\LoginPopup\LoginPopupScript.js" LogicalName="LoginPopupScript.js" />
+    <EmbeddedResource Include="src\WindowChrome\WindowChrome.js" LogicalName="WindowChrome.js" />
+    <EmbeddedResource Include="src\InstallerProgress.js" LogicalName="InstallerProgress.js" />
+  </ItemGroup>
+</Project>
