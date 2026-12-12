@@ -8,8 +8,6 @@
 Windows 仍需 Microsoft Edge WebView2 Runtime；若系统没有，请从
 [微软官网](https://developer.microsoft.com/microsoft-edge/webview2/)安装。
 
-应用图标提供 Windows `.ico`、Linux `.png` 和 macOS `.icns` 三种格式，位于 `assets/`。
-
 ## 运行效果
 
 ![Windows 运行效果](screenshots/win.png)
